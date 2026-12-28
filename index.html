@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-game="shiny-side-up">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shiny Side Up</title>
+<meta name="claude:search" content="A top-down zombie survival game drawn like an inked comic page. Fix and drive a car across a zombie city through four fenced stops, with road sections, upgrades, a friend to rescue and a boss. Noise pulls the crowd to the fence, and hubcaps, speakers and propane move or clear them.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&display=swap">
+<style>
+  /* Comic page: paper caption boxes with ink borders. --dark, --light and --accent come from js/palette.js */
+  * { box-sizing: border-box; }
+  :root { --paper: #f1e6cf; --ink: #17100f; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 400 20px/1.35 "Londrina Solid", "Trebuchet MS", sans-serif; letter-spacing: .01em; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: 0; }
+  #top { position: fixed; inset: max(14px, env(safe-area-inset-top)) 14px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+  #goal, #info, #prompt, #talk { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 2px 5px 3px 6px; box-shadow: 3px 4px 0 var(--ink); }
+  #goal { padding: 8px 14px 9px; } #goal s { opacity: .5; text-decoration-thickness: 3px; text-decoration-color: var(--accent); } #goal div { line-height: 1.25; }
+  #info { margin-left: auto; padding: 8px 12px; display: grid; gap: 4px; justify-items: end; }
+  #info .hp { display: flex; gap: 4px; } #info .hp i { width: 20px; height: 20px; border: 3px solid var(--ink); border-radius: 50%; } #info .hp i.on { background: var(--accent); }
+  #info span { white-space: nowrap; } #info .sel { background: var(--ink); color: var(--paper); padding: 0 7px; }
+  #prompt { position: fixed; left: 50%; bottom: 17%; transform: translateX(-50%); padding: 7px 14px; white-space: nowrap; }
+  #prompt b { background: var(--accent); color: var(--paper); padding: 1px 9px; margin-right: 9px; }
+  #talk { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); padding: 16px 20px; cursor: pointer; }
+  #talk b { display: block; color: #a32a22; } #talk small { font-size: 16px; }
+  #menu { position: fixed; inset: 0; display: grid; place-content: center start; justify-items: start; gap: 14px; padding: 24px clamp(20px, 7vw, 110px); background: linear-gradient(90deg, #17100ff2 0, #17100fcc 38%, #17100f22 75%); overflow: auto; }
+  #menu h1 { margin: 0; font-weight: 900; font-size: clamp(60px, 12vw, 132px); line-height: .84; max-width: 7ch; text-transform: uppercase; color: var(--paper); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 5px 6px 0 var(--accent); }
+  #menu h2 { margin: 0; font-weight: 900; font-size: clamp(44px, 8vw, 76px); line-height: .9; } .cards { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; } .card { width: 230px; min-height: 150px; text-align: left; font-weight: 400; font-size: 20px; line-height: 1.25; padding: 16px 18px; display: flex; flex-direction: column; justify-content: flex-start; } .card b { font-weight: 900; font-size: 28px; line-height: 1; margin-bottom: 10px; pointer-events: none; } .card:hover { background: #e5b32e; }
+  #menu p { margin: 6px 0 0; max-width: 36ch; font-size: 22px; } #menu .keys { font-size: 18px; }
+  button { font: inherit; font-weight: 900; font-size: 24px; color: var(--paper); background: #b8332b; border: 3px solid var(--ink); border-radius: 2px 6px 3px 5px; box-shadow: 3px 4px 0 var(--ink); padding: 8px 26px; min-height: 48px; cursor: pointer; }
+  button:hover { background: #cf3d33; } button:active { transform: translate(2px, 3px); box-shadow: none; }
+  button.quiet { background: var(--paper); color: var(--ink); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f0a63a; outline-offset: 3px; }
+  label { display: flex; gap: 12px; align-items: center; } label span { width: 5em; } input[type=range] { accent-color: #b8332b; width: 200px; min-height: 32px; }
+  #pads { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: none; grid-template-columns: 78px 78px; gap: 10px; }
+  .touch #pads { display: grid; } .touch #talk { bottom: 200px; } #pads button { height: 78px; padding: 0; border-radius: 50%; font-size: 20px; } .touch #prompt { bottom: 220px; }
+  @media (max-width: 600px) { .card { width: 100%; min-height: 0; } body { font-size: 17px; } #menu { background: linear-gradient(0deg, #17100ff2 30%, #17100faa); } .touch .keys { display: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="top"><div id="goal" hidden></div><div id="info" hidden></div></div><div id="prompt" hidden></div>
+<div id="talk" hidden></div>
+<div id="pads" hidden><button data-hit="swap" class="quiet">Swap</button><button data-hit="use" class="quiet">Use</button><span></span><button data-hit="jump">Hit</button></div>
+<div id="menu"></div>
+<script src="js/palette.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/art.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/road.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
