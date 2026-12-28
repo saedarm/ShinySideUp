@@ -1,8 +1,12 @@
 # Shiny Side Up
 
+## [▶ Play it in your browser](https://saedarm.github.io/ShinySideUp/)
+
+https://saedarm.github.io/ShinySideUp/
+
 A top-down zombie game drawn like an inked comic page. Your car is on its roof in a fenced lot, the crowd is on the other side of the chain-link, and everything you do to fix the car is loud. Four stops, three drives between them, an upgrade after each drive, one friend and one boss. The setting and colours came from a picture. The picture itself is not in this repo, and all the art is drawn in code.
 
-## Run it
+## Run it on your own computer
 
     python -m http.server 8000
 
